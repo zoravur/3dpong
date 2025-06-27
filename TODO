@@ -1,0 +1,21 @@
+[x] Initialize OpenGL context
+[x] Create gamestate struct:
+  [x] Score
+  [x] RoundStruct
+    [x] Ball position
+    [x] Paddle positions
+[] Keybindings:
+  P to pause
+  R to reset game (hit twice to confirm)
+  Spacebar to progress (move to next round or start the game)
+  Default paddle positions to [0,0,-rz], [0,0,rz] where 2*rz is the length of the playable prism
+[] Create 3d rendering model -- transparent pong ball
+  [] Initialize with static game state
+  [] Press buttons to simulate collisions with the ball (go from red to white (contrast against RAYWHITE bg))
+[] Cursor controlled paddle
+[] 60 times per second:
+  [] Step game loop
+    [] Game loop (add horizontal velocity, accelerate vertically, bouncing off bottom)
+    [] Collision logic
+[] Basic AI (run toward ball x, y at fixed speed)
+
