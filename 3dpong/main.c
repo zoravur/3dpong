@@ -1,6 +1,7 @@
 #include <math.h>
 #include "raylib.h"
 #include "raymath.h"
+#include "rlgl.h"
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -10,9 +11,11 @@
 #define BALL_RADIUS 0.25
 #define PADDLE_WIDTH 1.5
 #define PADDLE_HEIGHT (3./3.)
-#define DELTA (1./60.) * 6
+#define DELTA (1./60.) * 7
 #define GRAVITY (0.3)
-#define P2_SPEED 0.8
+#define P2_SPEED 0.9
+#define VIEWPORT_WIDTH 800
+#define VIEWPORT_HEIGHT 600
 
 typedef struct GameState {
     int p1_score;
@@ -58,7 +61,7 @@ void initialize_gs(GameState *gs) {
 void start_round(GameState *gs) {
     if (gs->round_fin == true) {
         gs->bx = gs->by = gs->bz = 0;
-        gs->bvx = 1./2.;
+        gs->bvx = -1./2.;
         gs->bvy = sqrt(3) / 2.;
         gs->bvz = GetRandomValue(0, 1) < 0.5 ? 1 : -1;
         gs->paused = false;
@@ -87,7 +90,7 @@ bool step(GameState *gs) {
     float dx = gs->bx - gs->p2x;
     float dy = gs->by - gs->p2y;
     float dd = sqrtf(dx*dx + dy*dy);
-    
+
     if (dd != 0) {
         dx /= dd;
         dy /= dd;
@@ -189,17 +192,17 @@ bool step(GameState *gs) {
 }
 
 /*
-bool RayIntersectPlane(Ray ray, Vector3 planePoint, Vector3 planeNormal, Vector3 *hitOut) {
-    float denom = Vector3DotProduct(planeNormal, ray.direction);
-    if (fabsf(denom) < 1e-6f) return false;  // parallel
+   bool RayIntersectPlane(Ray ray, Vector3 planePoint, Vector3 planeNormal, Vector3 *hitOut) {
+   float denom = Vector3DotProduct(planeNormal, ray.direction);
+   if (fabsf(denom) < 1e-6f) return false;  // parallel
 
-    float t = Vector3DotProduct(Vector3Subtract(planePoint, ray.position), planeNormal) / denom;
-    if (t < 0) return false;  // behind camera
+   float t = Vector3DotProduct(Vector3Subtract(planePoint, ray.position), planeNormal) / denom;
+   if (t < 0) return false;  // behind camera
 
-    *hitOut = Vector3Add(ray.position, Vector3Scale(ray.direction, t));
-    return true;
-}
-*/
+ *hitOut = Vector3Add(ray.position, Vector3Scale(ray.direction, t));
+ return true;
+ }
+ */
 
 bool RayIntersectPlane(Ray ray, Vector3 planePoint, Vector3 planeNormal, Vector3 *hitOut) {
     float denom = Vector3DotProduct(planeNormal, ray.direction);
@@ -214,7 +217,7 @@ bool RayIntersectPlane(Ray ray, Vector3 planePoint, Vector3 planeNormal, Vector3
 }
 
 int main() {
-    InitWindow(800, 600, "3D Pong");
+    InitWindow(1.5*VIEWPORT_WIDTH, 1.5*VIEWPORT_HEIGHT, "3D Pong");
     SetTargetFPS(60);
 
     GameState gs;
@@ -224,7 +227,7 @@ int main() {
     camera.position = (Vector3){ 0.0f, 0.0f, 10.0f };   // behind and above
     camera.target = (Vector3){ 0.0f, 0.0f, 0.0f };      // look at center
     camera.up = (Vector3){ 0.0f, 1.0f, 0.0f };          // y up
-    camera.fovy = 45.0f;
+    camera.fovy = 60.0f;
     camera.projection = CAMERA_PERSPECTIVE;
 
     while (!WindowShouldClose()) {
@@ -258,7 +261,6 @@ int main() {
 
         BeginDrawing();
             HideCursor();
-
             ClearBackground(RAYWHITE);
             BeginMode3D(camera);
                 render(&gs);
@@ -275,6 +277,7 @@ int main() {
             int textWidth = MeasureText(scoreText, fontSize);
             int margin = 10;
 
+
             DrawText(
                 scoreText,
                 GetScreenWidth() - textWidth - margin,
@@ -284,22 +287,10 @@ int main() {
             );
 
 
-            /*
-            ok = RayIntersectPlane(ray, planePoint, planeNormal, &hit);
-            DrawText(TextFormat("Intersect ok: %d", ok), 10, 40, 20, RED);
-            if (ok) {
-                DrawText(TextFormat("Hit: %.2f %.2f %.2f", hit.x, hit.y, hit.z), 10, 60, 20, RED);
-                DrawSphere(hit, 0.1f, RED);
-            }
-            */
-            /*
-            if (RayIntersectPlane(ray, (Vector3){0, 0, z_plane}, (Vector3){0, 0, 1}, &hit)) {
-                // hit.x and hit.y are now your 3D mouse coordinates on the back paddle plane
-                DrawSphere(hit, 10., RED); // optional debug
-            }
-            */
 
         EndDrawing();
+
+
     }
 
     CloseWindow();
